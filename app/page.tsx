@@ -1,103 +1,248 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import Notification from "@/components/UI/Notification";
+import LoadingSpinner from "@/components/UI/LoadingSpinner";
+
+interface NotificationState {
+  message: string;
+  type: "success" | "error";
+  isVisible: boolean;
+}
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    url: "",
+    description: "",
+  });
+  const [notification, setNotification] = useState<NotificationState | null>(
+    null
+  );
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  const showNotification = (message: string, type: "success" | "error") => {
+    setNotification({ message, type, isVisible: true });
+    setTimeout(() => {
+      setNotification(null);
+    }, 5000);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return; // Prevent multiple submissions
+    setIsSubmitting(true);
+
+    try {
+      // Basic validation
+      if (
+        !formData.name.trim() ||
+        !formData.email.trim() ||
+        !formData.url.trim() ||
+        !formData.description.trim()
+      ) {
+        showNotification(
+          "Please fill in all fields before submitting.",
+          "error"
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Email validation
+      const isValidEmail = (email: string) => {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      };
+      if (!isValidEmail(formData.email)) {
+        showNotification("Please enter a valid email address.", "error");
+        setIsSubmitting(false);
+        return;
+      }
+
+      // URL validation
+      const normalizeUrl = (url: string) => {
+        // If no scheme is provided, prepend https://
+        if (!/^https?:\/\//i.test(url)) {
+          return `https://${url}`;
+        }
+        return url;
+      };
+
+      const isValidUrl = (url: string) => {
+        try {
+          new URL(url);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
+      const normalizedUrl = normalizeUrl(formData.url);
+      if (!isValidUrl(normalizedUrl)) {
+        showNotification("Please enter a valid URL", "error");
+        setIsSubmitting(false);
+        return;
+      }
+      setFormData((prev) => ({ ...prev, url: normalizedUrl })); // store the normalized version
+
+      // Create FormData object
+      const formDataToSubmit = new FormData();
+      formDataToSubmit.append("name", formData.name);
+      formDataToSubmit.append("email", formData.email);
+      formDataToSubmit.append("url", formData.url);
+      formDataToSubmit.append("description", formData.description);
+      formDataToSubmit.append(
+        "access_key",
+        process.env.NEXT_PUBLIC_WEB3FORMS_KEY || ""
+      );
+
+      // Send form data to web3forms
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formDataToSubmit,
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        showNotification(
+          "Message sent successfully! We'll get back to you soon.",
+          "success"
+        );
+        // Reset form
+        setFormData({ name: "", email: "", url: "", description: "" });
+      } else {
+        showNotification(
+          data.message || "Failed to send message. Please try again.",
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Form submission error:", error);
+      showNotification(
+        "An error occurred while submitting the form. Please try again later.",
+        "error"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="w-full h-[100vh] bg-bg">
+      <div className="text-center pt-10 px-4">
+        <h1 className="text-white text-3xl md:text-5xl lg:text-6xl font-bold mb-4 md:mb-6">
+          Get Your Free Landing Page Audit
+        </h1>
+        <p className="text-gray-300 md:text-lg max-w-lg mx-auto">
+          I’ll review your landing page and tell you exactly what’s stopping
+          visitors from converting and how to fix it.
+        </p>
+      </div>
+      <div className="bg-form-bg text-white max-w-4xl mx-auto rounded-lg p-10 mt-10">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 ">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-3">
+              <label htmlFor="name" className="text-sm">
+                Name
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Your name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                autoComplete="name"
+                aria-label="your name"
+                aria-required="true"
+                className="bg-bg/30 block h-10 w-full px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
+              />
+            </div>
+            <div className="flex flex-col gap-3">
+              <label htmlFor="email" className="text-sm">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Your email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                autoComplete="email"
+                aria-label="your email"
+                aria-required="true"
+                className="bg-bg/30 block h-10 w-full px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <label htmlFor="url" className="text-sm">
+              URL
+            </label>
+            <input
+              type="url"
+              id="url"
+              name="url"
+              placeholder="Your website URL"
+              value={formData.url}
+              onChange={handleChange}
+              required
+              autoComplete="url"
+              aria-label="your website url"
+              aria-required="true"
+              className="bg-bg/30 block h-10 w-full px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+          </div>
+          <div className="flex flex-col gap-3">
+            <label htmlFor="description">Description (Optional)</label>
+            <textarea
+              id="description"
+              name="description"
+              placeholder="Write a brief description of your problem or what you want to achieve."
+              value={formData.description}
+              onChange={handleChange}
+              rows={4}
+              aria-label="brief description of your problem or what you want to achieve"
+              aria-required="false"
+              className="bg-bg/30 block w-full px-3 py-2 text-sm rounded-md resize-none focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
+            ></textarea>
+          </div>
+          <div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="bg-button text-white px-6 py-3 rounded-md w-full cursor-pointer hover:bg-button/70 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              {isSubmitting ? (
+                <span className="flex items-center justify-center gap-2">
+                  <LoadingSpinner size="md" /> Sending...
+                </span>
+              ) : (
+                "Send Me My Free Audit"
+              )}
+            </button>
+          </div>
+        </form>
+        {notification && (
+          <Notification
+            message={notification.message}
+            type={notification.type}
+            isVisible={notification.isVisible}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        )}
+      </div>
     </div>
   );
 }
