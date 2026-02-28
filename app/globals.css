@@ -1,10 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #1e293b;
-  --color-form-bg: hsl(218, 31%, 7%);
-  --color-button: hsl(266, 81%, 46%);
-  --color-button-hover: hsl(266, 83%, 40%);
+  /* Healthcare palette */
+  --color-bg: #f5f5f5;
+  --color-form-bg: #ffffff;
+  --color-card-border: #cbd6f6;
+  --color-accent: #4a6fd4;
+  --color-accent-hover: #3a5bbf;
+  --color-button: #4a6fd4;
+  --color-button-hover: #3a5bbf;
+  --color-text-primary: #1a2340;
+  --color-text-secondary: #4a5568;
+  --color-muted: #8a9cc0;
+}
+
+html,
+body {
+  background: linear-gradient(160deg, #cbd6f6 0%, #cbd6f6 40%, #f5f5f5 100%);
+  min-height: 100vh;
+  font-family: "DM Sans", sans-serif;
+  color: var(--color-text-primary);
 }
 
 form,
@@ -12,4 +27,13 @@ input,
 textarea,
 button {
   font-family: inherit;
+}
+
+/* Custom focus ring color to match accent */
+input:focus,
+textarea:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #cbd6f6,
+    0 0 0 4px #4a6fd4;
 }

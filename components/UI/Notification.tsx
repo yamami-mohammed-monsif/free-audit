@@ -16,32 +16,54 @@ interface NotificationProps {
 const Notification = ({ message, type, isVisible }: NotificationProps) => {
   const styles = {
     success: {
-      background: "bg-form-bg",
-      text: "text-white",
-      icon: <CheckCircle className="w-5 h-5" />,
+      background: "#ffffff",
+      border: "1.5px solid #cbd6f6",
+      text: "#1a2340",
+      iconColor: "#4a6fd4",
+      shadow: "0 8px 30px rgba(74,111,212,0.18)",
+      icon: <CheckCircle className="w-5 h-5 flex-shrink-0" />,
     },
     error: {
-      background: "bg-red-100",
-      text: "text-red-800",
-      icon: <AlertCircle className="w-5 h-5" />,
+      background: "#fff5f5",
+      border: "1.5px solid #fca5a5",
+      text: "#7f1d1d",
+      iconColor: "#ef4444",
+      shadow: "0 8px 30px rgba(239,68,68,0.15)",
+      icon: <AlertCircle className="w-5 h-5 flex-shrink-0" />,
     },
   };
 
-  const { background, text, icon } = styles[type];
+  const { background, border, text, iconColor, shadow, icon } = styles[type];
 
   return (
     <MotionProvider>
       <AnimatePresence>
         {isVisible && (
           <motion.div
-            initial={{ opacity: 0, y: -50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -50 }}
+            initial={{ opacity: 0, y: -50, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -50, scale: 0.95 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className={`fixed top-4 right-4 ${background} ${text} px-4 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2 text-sm md:text-base max-w-[90vw] md:max-w-md`}
+            style={{
+              position: "fixed",
+              top: "1.25rem",
+              right: "1.25rem",
+              background,
+              border,
+              color: text,
+              boxShadow: shadow,
+              borderRadius: "12px",
+              padding: "14px 18px",
+              zIndex: 50,
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              fontSize: "0.9rem",
+              maxWidth: "min(90vw, 380px)",
+            }}
           >
-            {icon}
-            <p>{message}</p>
+            <span style={{ color: iconColor }}>{icon}</span>
+            <p style={{ margin: 0, lineHeight: 1.4 }}>{message}</p>
           </motion.div>
         )}
       </AnimatePresence>

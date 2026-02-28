@@ -19,7 +19,7 @@ export default function Home() {
     description: "",
   });
   const [notification, setNotification] = useState<NotificationState | null>(
-    null
+    null,
   );
 
   const showNotification = (message: string, type: "success" | "error") => {
@@ -30,7 +30,7 @@ export default function Home() {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -38,11 +38,10 @@ export default function Home() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return; // Prevent multiple submissions
+    if (isSubmitting) return;
     setIsSubmitting(true);
 
     try {
-      // Basic validation
       if (
         !formData.name.trim() ||
         !formData.email.trim() ||
@@ -51,30 +50,22 @@ export default function Home() {
       ) {
         showNotification(
           "Please fill in all fields before submitting.",
-          "error"
+          "error",
         );
         setIsSubmitting(false);
         return;
       }
 
-      // Email validation
-      const isValidEmail = (email: string) => {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      };
+      const isValidEmail = (email: string) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (!isValidEmail(formData.email)) {
         showNotification("Please enter a valid email address.", "error");
         setIsSubmitting(false);
         return;
       }
 
-      // URL validation
-      const normalizeUrl = (url: string) => {
-        // If no scheme is provided, prepend https://
-        if (!/^https?:\/\//i.test(url)) {
-          return `https://${url}`;
-        }
-        return url;
-      };
+      const normalizeUrl = (url: string) =>
+        !/^https?:\/\//i.test(url) ? `https://${url}` : url;
 
       const isValidUrl = (url: string) => {
         try {
@@ -91,9 +82,8 @@ export default function Home() {
         setIsSubmitting(false);
         return;
       }
-      setFormData((prev) => ({ ...prev, url: normalizedUrl })); // store the normalized version
+      setFormData((prev) => ({ ...prev, url: normalizedUrl }));
 
-      // Create FormData object
       const formDataToSubmit = new FormData();
       formDataToSubmit.append("name", formData.name);
       formDataToSubmit.append("email", formData.email);
@@ -101,10 +91,9 @@ export default function Home() {
       formDataToSubmit.append("description", formData.description);
       formDataToSubmit.append(
         "access_key",
-        process.env.NEXT_PUBLIC_WEB3FORMS_KEY || ""
+        process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "",
       );
 
-      // Send form data to web3forms
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         body: formDataToSubmit,
@@ -115,21 +104,20 @@ export default function Home() {
       if (data.success) {
         showNotification(
           "Message sent successfully! We'll get back to you soon.",
-          "success"
+          "success",
         );
-        // Reset form
         setFormData({ name: "", email: "", url: "", description: "" });
       } else {
         showNotification(
           data.message || "Failed to send message. Please try again.",
-          "error"
+          "error",
         );
       }
     } catch (error) {
       console.error("Form submission error:", error);
       showNotification(
         "An error occurred while submitting the form. Please try again later.",
-        "error"
+        "error",
       );
     } finally {
       setIsSubmitting(false);
@@ -137,21 +125,80 @@ export default function Home() {
   };
 
   return (
-    <div className="w-full h-[100vh] bg-bg">
-      <div className="text-center pt-10 px-4">
-        <h1 className="text-white text-3xl md:text-5xl lg:text-6xl font-bold mb-4 md:mb-6">
-          Get Your Free Landing Page Audit
+    <div
+      className="w-full min-h-[100vh]"
+      style={{
+        background:
+          "linear-gradient(160deg, #cbd6f6 0%, #cbd6f6 40%, #f5f5f5 100%)",
+      }}
+    >
+      {/* Hero section */}
+      <div className="text-center pt-14 pb-2 px-4">
+        {/* Eyebrow label */}
+        <span
+          className="inline-block text-xs font-semibold tracking-widest uppercase mb-4 px-3 py-1 rounded-full"
+          style={{
+            background: "rgba(74,111,212,0.12)",
+            color: "#4a6fd4",
+            letterSpacing: "0.13em",
+          }}
+        >
+          Free Consultation
+        </span>
+
+        <h1
+          className="text-4xl md:text-5xl lg:text-6xl font-semibold mb-5 leading-tight"
+          style={{
+            fontFamily: "'Lora', serif",
+            color: "#1a2340",
+          }}
+        >
+          Get Your Free <span style={{ color: "#4a6fd4" }}>Landing Page</span>{" "}
+          Audit
         </h1>
-        <p className="text-gray-300 md:text-lg max-w-lg mx-auto">
-          I’ll review your landing page and tell you exactly what’s stopping
-          visitors from converting and how to fix it.
+
+        <p
+          className="text-base md:text-lg max-w-md mx-auto leading-relaxed"
+          style={{ color: "#4a5568" }}
+        >
+          I'll review your website/landing page and tell you exactly what's
+          stopping visitors from converting and how to fix it.
         </p>
       </div>
-      <div className="bg-form-bg text-white max-w-4xl mx-auto rounded-lg p-10 mt-10">
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 ">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="flex flex-col gap-3">
-              <label htmlFor="name" className="text-sm">
+
+      {/* Form card */}
+      <div
+        className="max-w-2xl mx-auto rounded-2xl mt-10 mb-16 md:mx-auto"
+        style={{
+          background: "#ffffff",
+          border: "1.5px solid #cbd6f6",
+          boxShadow:
+            "0 4px 6px -1px rgba(203,214,246,0.25), 0 20px 60px -10px rgba(74,111,212,0.10)",
+          padding: "clamp(1.5rem, 5vw, 2.75rem)",
+        }}
+      >
+        {/* Card header accent strip */}
+        <div
+          className="w-12 h-1 rounded-full mb-6"
+          style={{ background: "#4a6fd4" }}
+        />
+
+        <h2
+          className="text-xl font-semibold mb-6"
+          style={{ color: "#1a2340", fontFamily: "'Lora', serif" }}
+        >
+          Tell us about your page
+        </h2>
+
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Name */}
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="name"
+                className="text-sm font-medium"
+                style={{ color: "#1a2340" }}
+              >
                 Name
               </label>
               <input
@@ -165,11 +212,36 @@ export default function Home() {
                 autoComplete="name"
                 aria-label="your name"
                 aria-required="true"
-                className="bg-bg/30 block h-10 w-full px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
+                style={{
+                  background: "#f5f5f5",
+                  border: "1.5px solid #cbd6f6",
+                  borderRadius: "10px",
+                  height: "44px",
+                  padding: "0 14px",
+                  fontSize: "0.9rem",
+                  color: "#1a2340",
+                  transition: "border-color 0.2s, box-shadow 0.2s",
+                  outline: "none",
+                  width: "100%",
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = "#4a6fd4";
+                  e.target.style.boxShadow = "0 0 0 3px rgba(74,111,212,0.15)";
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = "#cbd6f6";
+                  e.target.style.boxShadow = "none";
+                }}
               />
             </div>
-            <div className="flex flex-col gap-3">
-              <label htmlFor="email" className="text-sm">
+
+            {/* Email */}
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="email"
+                className="text-sm font-medium"
+                style={{ color: "#1a2340" }}
+              >
                 Email
               </label>
               <input
@@ -183,66 +255,177 @@ export default function Home() {
                 autoComplete="email"
                 aria-label="your email"
                 aria-required="true"
-                className="bg-bg/30 block h-10 w-full px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
+                style={{
+                  background: "#f5f5f5",
+                  border: "1.5px solid #cbd6f6",
+                  borderRadius: "10px",
+                  height: "44px",
+                  padding: "0 14px",
+                  fontSize: "0.9rem",
+                  color: "#1a2340",
+                  transition: "border-color 0.2s, box-shadow 0.2s",
+                  outline: "none",
+                  width: "100%",
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = "#4a6fd4";
+                  e.target.style.boxShadow = "0 0 0 3px rgba(74,111,212,0.15)";
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = "#cbd6f6";
+                  e.target.style.boxShadow = "none";
+                }}
               />
             </div>
           </div>
-          <div className="flex flex-col gap-3">
-            <label htmlFor="url" className="text-sm">
-              URL
+
+          {/* URL */}
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="url"
+              className="text-sm font-medium"
+              style={{ color: "#1a2340" }}
+            >
+              Website URL
             </label>
             <input
               type="url"
               id="url"
               name="url"
-              placeholder="Your website URL"
+              placeholder="https://yourwebsite.com"
               value={formData.url}
               onChange={handleChange}
               required
               autoComplete="url"
               aria-label="your website url"
               aria-required="true"
-              className="bg-bg/30 block h-10 w-full px-3 py-2 text-sm rounded-md focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
+              style={{
+                background: "#f5f5f5",
+                border: "1.5px solid #cbd6f6",
+                borderRadius: "10px",
+                height: "44px",
+                padding: "0 14px",
+                fontSize: "0.9rem",
+                color: "#1a2340",
+                transition: "border-color 0.2s, box-shadow 0.2s",
+                outline: "none",
+                width: "100%",
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = "#4a6fd4";
+                e.target.style.boxShadow = "0 0 0 3px rgba(74,111,212,0.15)";
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = "#cbd6f6";
+                e.target.style.boxShadow = "none";
+              }}
             />
           </div>
-          <div className="flex flex-col gap-3">
-            <label htmlFor="description">Description (Optional)</label>
+
+          {/* Description */}
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="description"
+              className="text-sm font-medium"
+              style={{ color: "#1a2340" }}
+            >
+              Description{" "}
+              <span style={{ color: "#8a9cc0", fontWeight: 400 }}>
+                (Optional)
+              </span>
+            </label>
             <textarea
               id="description"
               name="description"
-              placeholder="Write a brief description of your problem or what you want to achieve."
+              placeholder="Briefly describe your goals or what you'd like improved."
               value={formData.description}
               onChange={handleChange}
               rows={4}
               aria-label="brief description of your problem or what you want to achieve"
               aria-required="false"
-              className="bg-bg/30 block w-full px-3 py-2 text-sm rounded-md resize-none focus:ring-1 focus:ring-offset-1 focus:ring-primary transition"
-            ></textarea>
+              style={{
+                background: "#f5f5f5",
+                border: "1.5px solid #cbd6f6",
+                borderRadius: "10px",
+                padding: "12px 14px",
+                fontSize: "0.9rem",
+                color: "#1a2340",
+                resize: "none",
+                transition: "border-color 0.2s, box-shadow 0.2s",
+                outline: "none",
+                width: "100%",
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = "#4a6fd4";
+                e.target.style.boxShadow = "0 0 0 3px rgba(74,111,212,0.15)";
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = "#cbd6f6";
+                e.target.style.boxShadow = "none";
+              }}
+            />
           </div>
+
+          {/* Submit */}
           <div>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-button text-white px-6 py-3 rounded-md w-full cursor-pointer hover:bg-button/70 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              style={{
+                background: isSubmitting
+                  ? "#8a9cc0"
+                  : "linear-gradient(135deg, #4a6fd4 0%, #3a5bbf 100%)",
+                color: "#ffffff",
+                borderRadius: "10px",
+                width: "100%",
+                padding: "13px 24px",
+                fontSize: "0.95rem",
+                fontWeight: 600,
+                letterSpacing: "0.02em",
+                cursor: isSubmitting ? "not-allowed" : "pointer",
+                border: "none",
+                transition: "opacity 0.2s, transform 0.15s, box-shadow 0.2s",
+                boxShadow: isSubmitting
+                  ? "none"
+                  : "0 4px 14px rgba(74,111,212,0.35)",
+              }}
+              onMouseEnter={(e) => {
+                if (!isSubmitting) {
+                  (e.target as HTMLButtonElement).style.opacity = "0.92";
+                  (e.target as HTMLButtonElement).style.transform =
+                    "translateY(-1px)";
+                }
+              }}
+              onMouseLeave={(e) => {
+                (e.target as HTMLButtonElement).style.opacity = "1";
+                (e.target as HTMLButtonElement).style.transform =
+                  "translateY(0)";
+              }}
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <LoadingSpinner size="md" /> Sending...
+                  <LoadingSpinner size="md" /> Sending…
                 </span>
               ) : (
-                "Send Me My Free Audit"
+                "Send Me My Free Audit →"
               )}
             </button>
           </div>
         </form>
-        {notification && (
-          <Notification
-            message={notification.message}
-            type={notification.type}
-            isVisible={notification.isVisible}
-          />
-        )}
+
+        {/* Trust line */}
+        <p className="text-xs text-center mt-5" style={{ color: "#8a9cc0" }}>
+          No spam. No strings attached. Results delivered within 48 hours.
+        </p>
       </div>
+
+      {notification && (
+        <Notification
+          message={notification.message}
+          type={notification.type}
+          isVisible={notification.isVisible}
+        />
+      )}
     </div>
   );
 }
